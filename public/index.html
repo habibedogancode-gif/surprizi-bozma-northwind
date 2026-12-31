@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Northwind — Sürprizi Bozma</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; background: #f8fafc; color: #0f172a; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem; }
+    button { background: #0f172a; color: #fff; border: 0; border-radius: 8px; padding: 0.6rem 1rem; cursor: pointer; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .gift-box { border: 2px dashed #6366f1; border-radius: 12px; padding: 1.25rem; text-align: center; background: #eef2ff; }
+    .muted { color: #64748b; font-size: 0.9rem; }
+    pre { background: #0f172a; color: #e2e8f0; padding: 0.75rem; border-radius: 8px; overflow: auto; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <h1>Northwind — Sürprizi Bozma</h1>
+  <p class="muted">Supabase ürün kataloğundan rastgele sürpriz hediye açma modülü.</p>
+
+  <div class="card gift-box">
+    <h2 id="statusText">Sürpriz kutusu hazır</h2>
+    <p id="productInfo" class="muted">Kutuyu açmak için butona bas.</p>
+    <button id="openGiftBtn" type="button">Sürprizi Boz</button>
+  </div>
+
+  <div class="card">
+    <h3>Bağlantı Durumu</h3>
+    <pre id="debugLog">Yükleniyor...</pre>
+  </div>
+
+  <script>
+    const statusText = document.getElementById("statusText");
+    const productInfo = document.getElementById("productInfo");
+    const openGiftBtn = document.getElementById("openGiftBtn");
+    const debugLog = document.getElementById("debugLog");
+
+    let config = { supabaseUrl: "", supabaseAnonKey: "" };
+
+    async function loadConfig() {
+      const res = await fetch("/api/config");
+      config = await res.json();
+      if (!config.supabaseUrl || !config.supabaseAnonKey) {
+        debugLog.textContent = "Render Environment Variables eksik: SUPABASE_URL ve SUPABASE_ANON_KEY tanımlanmalı.";
+        openGiftBtn.disabled = true;
+        return;
+      }
+      debugLog.textContent = "Yapılandırma alındı: " + config.supabaseUrl;
+    }
+
+    async function openGift() {
+      openGiftBtn.disabled = true;
+      statusText.textContent = "Sürpriz açılıyor...";
+      try {
+        const endpoint = `${config.supabaseUrl.replace(/\/$/, "")}/rest/v1/products?select=*`;
+        const res = await fetch(endpoint, {
+          headers: {
+            apikey: config.supabaseAnonKey,
+            Authorization: `Bearer ${config.supabaseAnonKey}`
+          }
+        });
+        if (!res.ok) {
+          throw new Error(`Supabase HTTP ${res.status}: ${await res.text()}`);
+        }
+        const items = await res.json();
+        if (!Array.isArray(items) || items.length === 0) {
+          statusText.textContent = "Ürün bulunamadı";
+          productInfo.textContent = "Supabase'te products tablosuna veri eklediğinden emin ol.";
+          return;
+        }
+        const pick = items[Math.floor(Math.random() * items.length)];
+        const name = pick.product_name || pick.name || `Ürün #${pick.id ?? ""}`;
+        const price = pick.unit_price ?? pick.price ?? "";
+        statusText.textContent = `Sürpriz: ${name}`;
+        productInfo.textContent = price !== "" ? `Birim Fiyat: ${price}` : JSON.stringify(pick);
+        debugLog.textContent = JSON.stringify(pick, null, 2);
+      } catch (err) {
+        statusText.textContent = "Hata oluştu";
+        productInfo.textContent = err.message;
+        debugLog.textContent = String(err);
+      } finally {
+        openGiftBtn.disabled = false;
+      }
+    }
+
+    openGiftBtn.addEventListener("click", openGift);
+    loadConfig();
+  </script>
+</body>
+</html>
