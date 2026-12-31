@@ -5,86 +5,270 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Northwind — Sürprizi Bozma</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; background: #f8fafc; color: #0f172a; }
-    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem; }
-    button { background: #0f172a; color: #fff; border: 0; border-radius: 8px; padding: 0.6rem 1rem; cursor: pointer; }
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #0f172a;
+      --badge-bg: #eef2ff;
+      --badge-text: #3730a3;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 900px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.4rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    h1 { margin: 0 0 0.35rem; font-size: 1.6rem; }
+    .muted { color: var(--muted); margin: 0; }
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1rem;
+    }
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    select {
+      padding: 0.65rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    .gift-box {
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 1.5rem;
+      text-align: center;
+      background: #f8fafc;
+    }
+    .badge {
+      display: inline-block;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.5rem;
+    }
+    .price {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #334155;
+      margin: 0.35rem 0 1rem;
+    }
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      padding: 0.7rem 1.25rem;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .gift-box { border: 2px dashed #6366f1; border-radius: 12px; padding: 1.25rem; text-align: center; background: #eef2ff; }
-    .muted { color: #64748b; font-size: 0.9rem; }
-    pre { background: #0f172a; color: #e2e8f0; padding: 0.75rem; border-radius: 8px; overflow: auto; font-size: 0.85rem; }
+    .history-list {
+      list-style: none;
+      padding: 0;
+      margin: 0.6rem 0 0;
+      display: grid;
+      gap: 0.45rem;
+    }
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.55rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      background: #fff;
+    }
+    details { margin-top: 0.8rem; }
+    summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; }
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 0.85rem;
+      border-radius: 8px;
+      overflow: auto;
+      font-size: 0.85rem;
+      margin-top: 0.5rem;
+    }
   </style>
 </head>
 <body>
   <h1>Northwind — Sürprizi Bozma</h1>
-  <p class="muted">Supabase ürün kataloğundan rastgele sürpriz hediye açma modülü.</p>
+  <p class="muted">Kategori ve fiyat aralığına göre Supabase kataloğundan rastgele sürpriz seç.</p>
 
-  <div class="card gift-box">
-    <h2 id="statusText">Sürpriz kutusu hazır</h2>
-    <p id="productInfo" class="muted">Kutuyu açmak için butona bas.</p>
-    <button id="openGiftBtn" type="button">Sürprizi Boz</button>
+  <div class="card">
+    <div class="filters">
+      <label>
+        Kategori
+        <select id="categorySelect">
+          <option value="ALL">Tümü</option>
+          <option value="İçecekler">İçecekler</option>
+          <option value="Baharatlar">Baharatlar</option>
+          <option value="Deniz Ürünleri">Deniz Ürünleri</option>
+          <option value="Süt Ürünleri">Süt Ürünleri</option>
+        </select>
+      </label>
+
+      <label>
+        Fiyat Aralığı
+        <select id="priceSelect">
+          <option value="ALL">Tümü</option>
+          <option value="0-20">0 – 20</option>
+          <option value="20-30">20 – 30</option>
+          <option value="30+">30+</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="gift-box">
+      <div id="categoryBadge" class="badge" style="display:none;"></div>
+      <h2 id="statusText" style="margin:0.2rem 0;">Sürpriz kutusu hazır</h2>
+      <p id="priceText" class="price">Filtreyi seçip butona bas.</p>
+      <button id="openBtn" type="button" disabled>Sürprizi Boz</button>
+    </div>
   </div>
 
   <div class="card">
-    <h3>Bağlantı Durumu</h3>
-    <pre id="debugLog">Yükleniyor...</pre>
+    <strong>Son Açılanlar</strong>
+    <ul id="historyList" class="history-list">
+      <li class="muted" style="font-size:0.9rem;">Henüz sürpriz açılmadı.</li>
+    </ul>
+
+    <details>
+      <summary>Bağlantı Durumu / JSON</summary>
+      <pre id="debugBox">Yükleniyor...</pre>
+    </details>
   </div>
 
-  <script>
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+    const openBtn = document.getElementById("openBtn");
+    const categorySelect = document.getElementById("categorySelect");
+    const priceSelect = document.getElementById("priceSelect");
+    const categoryBadge = document.getElementById("categoryBadge");
     const statusText = document.getElementById("statusText");
-    const productInfo = document.getElementById("productInfo");
-    const openGiftBtn = document.getElementById("openGiftBtn");
-    const debugLog = document.getElementById("debugLog");
+    const priceText = document.getElementById("priceText");
+    const historyList = document.getElementById("historyList");
+    const debugBox = document.getElementById("debugBox");
 
-    let config = { supabaseUrl: "", supabaseAnonKey: "" };
+    let products = [];
+    const recentReveals = [];
 
-    async function loadConfig() {
-      const res = await fetch("/api/config");
-      config = await res.json();
-      if (!config.supabaseUrl || !config.supabaseAnonKey) {
-        debugLog.textContent = "Render Environment Variables eksik: SUPABASE_URL ve SUPABASE_ANON_KEY tanımlanmalı.";
-        openGiftBtn.disabled = true;
+    function matchesPrice(price, range) {
+      const num = Number(price);
+      if (range === "0-20") return num >= 0 && num <= 20;
+      if (range === "20-30") return num > 20 && num <= 30;
+      if (range === "30+") return num > 30;
+      return true;
+    }
+
+    function renderHistory() {
+      if (recentReveals.length === 0) {
+        historyList.innerHTML = '<li class="muted" style="font-size:0.9rem;">Henüz sürpriz açılmadı.</li>';
         return;
       }
-      debugLog.textContent = "Yapılandırma alındı: " + config.supabaseUrl;
+      historyList.innerHTML = recentReveals
+        .map((item) => `
+          <li class="history-item">
+            <span><strong>${item.product_name}</strong> · ${item.category || "Kategori yok"}</span>
+            <span>${Number(item.unit_price).toFixed(2)}</span>
+          </li>
+        `)
+        .join("");
     }
 
-    async function openGift() {
-      openGiftBtn.disabled = true;
-      statusText.textContent = "Sürpriz açılıyor...";
+    async function init() {
       try {
-        const endpoint = `${config.supabaseUrl.replace(/\/$/, "")}/rest/v1/products?select=*`;
-        const res = await fetch(endpoint, {
-          headers: {
-            apikey: config.supabaseAnonKey,
-            Authorization: `Bearer ${config.supabaseAnonKey}`
-          }
-        });
-        if (!res.ok) {
-          throw new Error(`Supabase HTTP ${res.status}: ${await res.text()}`);
-        }
-        const items = await res.json();
-        if (!Array.isArray(items) || items.length === 0) {
-          statusText.textContent = "Ürün bulunamadı";
-          productInfo.textContent = "Supabase'te products tablosuna veri eklediğinden emin ol.";
+        const cfgRes = await fetch("/api/config");
+        const cfg = await cfgRes.json();
+
+        if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) {
+          debugBox.textContent = "Eksik ortam değişkeni: SUPABASE_URL veya SUPABASE_ANON_KEY";
           return;
         }
-        const pick = items[Math.floor(Math.random() * items.length)];
-        const name = pick.product_name || pick.name || `Ürün #${pick.id ?? ""}`;
-        const price = pick.unit_price ?? pick.price ?? "";
-        statusText.textContent = `Sürpriz: ${name}`;
-        productInfo.textContent = price !== "" ? `Birim Fiyat: ${price}` : JSON.stringify(pick);
-        debugLog.textContent = JSON.stringify(pick, null, 2);
+
+        const supabase = createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+        const { data, error } = await supabase
+          .from("products")
+          .select("id, product_name, unit_price, category")
+          .order("id");
+
+        if (error) {
+          debugBox.textContent = JSON.stringify(error, null, 2);
+          statusText.textContent = "Veritabanı bağlantı hatası";
+          return;
+        }
+
+        products = data || [];
+        openBtn.disabled = false;
+        debugBox.textContent = JSON.stringify({ count: products.length, status: "ok" }, null, 2);
       } catch (err) {
-        statusText.textContent = "Hata oluştu";
-        productInfo.textContent = err.message;
-        debugLog.textContent = String(err);
-      } finally {
-        openGiftBtn.disabled = false;
+        debugBox.textContent = String(err);
+        statusText.textContent = "Bağlantı kurulamadı";
       }
     }
 
-    openGiftBtn.addEventListener("click", openGift);
-    loadConfig();
+    openBtn.addEventListener("click", () => {
+      const selectedCategory = categorySelect.value;
+      const selectedPrice = priceSelect.value;
+
+      const filtered = products.filter((item) => {
+        const catOk = selectedCategory === "ALL" || item.category === selectedCategory;
+        const priceOk = matchesPrice(item.unit_price, selectedPrice);
+        return catOk && priceOk;
+      });
+
+      if (filtered.length === 0) {
+        categoryBadge.style.display = "none";
+        statusText.textContent = "Bu filtrede ürün bulunamadı";
+        priceText.textContent = "Kategori veya fiyat aralığını genişletip tekrar dene.";
+        debugBox.textContent = JSON.stringify({ selectedCategory, selectedPrice, matches: 0 }, null, 2);
+        return;
+      }
+
+      const pick = filtered[Math.floor(Math.random() * filtered.length)];
+
+      categoryBadge.textContent = pick.category || "Genel";
+      categoryBadge.style.display = "inline-block";
+      statusText.textContent = `Sürpriz: ${pick.product_name}`;
+      priceText.textContent = `Birim Fiyat: ${Number(pick.unit_price).toFixed(2)}`;
+
+      recentReveals.unshift(pick);
+      if (recentReveals.length > 5) recentReveals.pop();
+      renderHistory();
+
+      debugBox.textContent = JSON.stringify(pick, null, 2);
+    });
+
+    init();
   </script>
 </body>
 </html>
